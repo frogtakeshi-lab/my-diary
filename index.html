@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="日々の活動を記録できるかわいい手帳風日記アプリ">
+  <meta name="theme-color" content="#e8a0bf">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>My Diary ♡ わたしの手帳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Zen+Kurenaido&family=Kosugi+Maru&family=M+PLUS+Rounded+1c:wght@300;400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="My Diary">
+</head>
+
+<body>
+  <div id="app">
+    <!-- ========== Header ========== -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btn-back" class="header-btn hidden" aria-label="戻る">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5" />
+            <path d="M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <h1 id="header-title" class="header-title">✿ My Diary</h1>
+      </div>
+      <div class="header-right">
+        <button id="btn-search" class="header-btn" aria-label="検索">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
+        <button id="btn-theme" class="header-btn" aria-label="テーマ切替">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+        <button id="btn-menu" class="header-btn" aria-label="メニュー">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="1" />
+            <circle cx="12" cy="12" r="1" />
+            <circle cx="12" cy="19" r="1" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========== Search Bar ========== -->
+    <div id="search-bar" class="search-bar hidden">
+      <div class="search-input-wrap">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input id="search-input" type="text" placeholder="キーワードで検索…" autocomplete="off">
+        <button id="btn-search-clear" class="search-clear" aria-label="クリア">✕</button>
+      </div>
+    </div>
+
+    <!-- ========== Menu Dropdown ========== -->
+    <div id="menu-dropdown" class="menu-dropdown hidden">
+      <button id="btn-export" class="menu-item">📤 エクスポート</button>
+      <button id="btn-import" class="menu-item">📥 インポート</button>
+      <input id="file-import" type="file" accept=".json" class="hidden">
+    </div>
+
+    <!-- ========== Main Content ========== -->
+    <main class="main-content">
+
+      <!-- === Screen: Home === -->
+      <section id="screen-home" class="screen active">
+        <!-- On This Day Banner -->
+        <div id="on-this-day" class="on-this-day hidden">
+          <div class="otd-icon">🌸</div>
+          <div class="otd-content">
+            <span class="otd-label">この日の思い出</span>
+            <span id="otd-text" class="otd-text"></span>
+          </div>
+          <button id="otd-close" class="otd-close" aria-label="閉じる">✕</button>
+        </div>
+
+        <!-- Home Tabs -->
+        <div class="home-tabs">
+          <button class="home-tab active" data-tab="diary">📖 日記</button>
+          <button class="home-tab" data-tab="timeline">📋 タイムライン</button>
+          <div class="tab-indicator"></div>
+        </div>
+
+        <!-- Tag Filter Bar -->
+        <div id="tag-filter-bar" class="tag-filter-bar hidden">
+          <div class="tag-filter-scroll" id="tag-filter-scroll"></div>
+        </div>
+
+        <!-- Diary List View -->
+        <div id="home-diary" class="home-view active">
+          <div id="home-empty" class="empty-state">
+            <div class="empty-icon">📓</div>
+            <p class="empty-text">まだ日記がありません</p>
+            <p class="empty-sub">下の「＋」ボタンから最初の日記を書きましょう ♪</p>
+          </div>
+          <div id="diary-list" class="diary-list"></div>
+        </div>
+
+        <!-- Timeline View -->
+        <div id="home-timeline" class="home-view">
+          <div id="timeline-empty" class="empty-state">
+            <div class="empty-icon">🗓️</div>
+            <p class="empty-text">予定も日記もありません</p>
+            <p class="empty-sub">予定や日記を追加して一日を記録しましょう ♪</p>
+          </div>
+          <div id="timeline-list" class="timeline-list"></div>
+        </div>
+      </section>
+
+      <!-- === Screen: Editor === -->
+      <section id="screen-editor" class="screen">
+        <div class="editor-card notebook-card">
+          <div class="editor-date-row">
+            <label for="editor-date" class="editor-label">🗓️ 日付</label>
+            <input id="editor-date" type="date" class="editor-date-input">
+          </div>
+          <div class="editor-mood-row">
+            <span class="editor-label">きぶん</span>
+            <div id="mood-picker" class="mood-picker">
+              <button class="mood-btn" data-mood="great" aria-label="最高">🥰</button>
+              <button class="mood-btn" data-mood="good" aria-label="良い">☺️</button>
+              <button class="mood-btn" data-mood="neutral" aria-label="普通">🍀</button>
+              <button class="mood-btn" data-mood="bad" aria-label="悪い">🌧️</button>
+              <button class="mood-btn" data-mood="terrible" aria-label="最悪">💧</button>
+            </div>
+          </div>
+          <input id="editor-title" type="text" class="editor-title" placeholder="✏️ タイトル（任意）">
+
+          <!-- Location -->
+          <div class="editor-location-row">
+            <button id="btn-location" class="btn-tool" aria-label="位置情報">
+              <span class="tool-icon">📍</span> 場所を記録
+            </button>
+            <span id="location-display" class="location-display"></span>
+          </div>
+
+          <!-- Image Attachment -->
+          <div class="editor-images-section">
+            <div class="editor-images-header">
+              <span class="editor-label">📷 写真</span>
+              <label class="btn-tool" for="editor-image-input">
+                <span class="tool-icon">＋</span> 追加
+              </label>
+              <input id="editor-image-input" type="file" accept="image/*" multiple class="hidden">
+            </div>
+            <div id="editor-image-preview" class="editor-image-preview"></div>
+          </div>
+
+          <textarea id="editor-body" class="editor-body" placeholder="今日はどんな一日でしたか？ ♡"></textarea>
+
+          <!-- Voice Memo -->
+          <div class="editor-voice-section">
+            <div class="editor-voice-header">
+              <span class="editor-label">🎤 ボイスメモ</span>
+            </div>
+            <div class="voice-controls">
+              <button id="btn-voice-record" class="btn-voice" aria-label="録音">
+                <span class="voice-dot"></span> 録音する
+              </button>
+              <span id="voice-status" class="voice-status"></span>
+            </div>
+            <div id="voice-list" class="voice-list"></div>
+          </div>
+
+          <!-- Handwriting -->
+          <div class="editor-draw-section">
+            <div class="editor-draw-header">
+              <span class="editor-label">✍️ 手書きメモ</span>
+              <div class="draw-tools">
+                <button id="btn-draw-open" class="btn-tool"><span class="tool-icon">🖊️</span> 描く</button>
+              </div>
+            </div>
+            <div id="draw-previews" class="draw-previews"></div>
+          </div>
+
+          <!-- Tag Input -->
+          <div class="editor-tags-section">
+            <span class="editor-label">🏷️ タグ</span>
+            <div class="tag-input-wrap">
+              <div id="editor-tags-display" class="editor-tags-display"></div>
+              <input id="editor-tag-input" type="text" class="tag-input" placeholder="#タグを入力…">
+            </div>
+          </div>
+
+          <div class="editor-actions">
+            <button id="btn-save" class="btn btn-primary">✓ 保存する</button>
+            <button id="btn-delete" class="btn btn-danger hidden">✕ 削除</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- === Screen: Calendar === -->
+      <section id="screen-calendar" class="screen">
+        <div class="calendar-card notebook-card">
+          <div class="calendar-header">
+            <button id="btn-prev-month" class="calendar-nav" aria-label="前月">◀</button>
+            <h2 id="calendar-title" class="calendar-month-title"></h2>
+            <button id="btn-next-month" class="calendar-nav" aria-label="次月">▶</button>
+          </div>
+          <div class="calendar-weekdays">
+            <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span
+              class="sat">土</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid"></div>
+        </div>
+        <div id="calendar-day-entries" class="calendar-day-entries"></div>
+      </section>
+
+      <!-- === Screen: Stats === -->
+      <section id="screen-stats" class="screen">
+        <div class="stats-overview notebook-card">
+          <h2 class="stats-section-title">📊 きろく</h2>
+          <div class="stats-counters">
+            <div class="stat-item"><span id="stat-total" class="stat-value">0</span><span class="stat-label">総記録数</span>
+            </div>
+            <div class="stat-item"><span id="stat-streak" class="stat-value">0</span><span
+                class="stat-label">連続記録</span></div>
+            <div class="stat-item"><span id="stat-month" class="stat-value">0</span><span class="stat-label">今月</span>
+            </div>
+          </div>
+        </div>
+        <div class="stats-mood notebook-card">
+          <h2 class="stats-section-title">🥰 きぶんの推移（30日）</h2>
+          <div class="chart-container"><canvas id="mood-chart"></canvas></div>
+          <div class="mood-legend">
+            <span>💧最悪</span><span>🌧️悪い</span><span>🍀普通</span><span>☺️良い</span><span>🥰最高</span>
+          </div>
+        </div>
+        <div class="stats-mood-dist notebook-card">
+          <h2 class="stats-section-title">📈 きぶんの分布</h2>
+          <div id="mood-distribution" class="mood-distribution"></div>
+        </div>
+      </section>
+
+      <!-- === Screen: Settings === -->
+      <section id="screen-settings" class="screen">
+        <div class="settings-card notebook-card">
+          <h2 class="settings-title">⚙️ 設定</h2>
+
+          <!-- Accent Color -->
+          <div class="settings-section">
+            <h3 class="settings-label">🎨 テーマカラー</h3>
+            <div id="accent-picker" class="accent-picker">
+              <button class="accent-dot selected" data-accent="pink"
+                style="background:linear-gradient(135deg,#e8a0bf,#f5c6d0)"></button>
+              <button class="accent-dot" data-accent="lavender"
+                style="background:linear-gradient(135deg,#b8a9e8,#d4c5f9)"></button>
+              <button class="accent-dot" data-accent="mint"
+                style="background:linear-gradient(135deg,#7ecec1,#a8e6cf)"></button>
+              <button class="accent-dot" data-accent="peach"
+                style="background:linear-gradient(135deg,#f0b27a,#f9d5a7)"></button>
+              <button class="accent-dot" data-accent="sky"
+                style="background:linear-gradient(135deg,#74b9ff,#a9d4f5)"></button>
+              <button class="accent-dot" data-accent="rose"
+                style="background:linear-gradient(135deg,#fd79a8,#fab1c4)"></button>
+            </div>
+          </div>
+
+          <!-- Reminder -->
+          <div class="settings-section">
+            <h3 class="settings-label">🔔 リマインダー</h3>
+            <div class="reminder-row">
+              <label class="toggle-wrap">
+                <input id="reminder-toggle" type="checkbox">
+                <span class="toggle-slider"></span>
+              </label>
+              <span class="reminder-text">毎日お知らせ</span>
+            </div>
+            <div class="reminder-time-row">
+              <label for="reminder-time" class="editor-label">通知時刻</label>
+              <input id="reminder-time" type="time" value="21:00" class="editor-date-input">
+            </div>
+          </div>
+
+          <!-- Data -->
+          <div class="settings-section">
+            <h3 class="settings-label">💾 データ管理</h3>
+            <button id="btn-settings-export" class="btn btn-outline">📤 エクスポート</button>
+            <button id="btn-settings-import" class="btn btn-outline" style="margin-top:8px">📥 インポート</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========== FAB Group ========== -->
+    <div id="fab-group" class="fab-group">
+      <button id="btn-fab-schedule" class="fab-mini hidden" aria-label="予定を追加">🗓️</button>
+      <button id="btn-fab-diary" class="fab-mini hidden" aria-label="日記を書く">✏️</button>
+      <button id="btn-fab" class="fab" aria-label="追加">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- ========== Bottom Navigation ========== -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-screen="home" aria-label="ホーム">
+        <span class="nav-icon">🏠</span><span>ホーム</span>
+      </button>
+      <button class="nav-item" data-screen="calendar" aria-label="カレンダー">
+        <span class="nav-icon">📅</span><span>カレンダー</span>
+      </button>
+      <button class="nav-item" data-screen="stats" aria-label="統計">
+        <span class="nav-icon">📊</span><span>統計</span>
+      </button>
+      <button class="nav-item" data-screen="settings" aria-label="設定">
+        <span class="nav-icon">⚙️</span><span>設定</span>
+      </button>
+    </nav>
+
+    <!-- ========== Schedule Modal ========== -->
+    <div id="schedule-modal" class="modal-overlay hidden">
+      <div class="modal notebook-card">
+        <div class="modal-header">
+          <h3 class="modal-title">🗓️ 予定を追加</h3>
+          <button id="schedule-modal-close" class="modal-close" aria-label="閉じる">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-row">
+            <label for="schedule-date" class="editor-label">日付</label>
+            <input id="schedule-date" type="date" class="editor-date-input">
+          </div>
+          <div class="form-row">
+            <label for="schedule-time" class="editor-label">時刻</label>
+            <input id="schedule-time" type="time" class="editor-date-input">
+          </div>
+          <input id="schedule-title" type="text" class="editor-title" placeholder="予定のタイトル">
+          <textarea id="schedule-memo" class="editor-body" style="min-height:70px" placeholder="メモ（任意）"></textarea>
+          <div class="form-row">
+            <label class="editor-label">カラー</label>
+            <div id="schedule-color-picker" class="schedule-color-picker">
+              <button class="color-dot selected" data-color="#e8a0bf" style="background:#e8a0bf"></button>
+              <button class="color-dot" data-color="#a8e6cf" style="background:#a8e6cf"></button>
+              <button class="color-dot" data-color="#f0b27a" style="background:#f0b27a"></button>
+              <button class="color-dot" data-color="#dcd6f7" style="background:#dcd6f7"></button>
+              <button class="color-dot" data-color="#74b9ff" style="background:#74b9ff"></button>
+              <button class="color-dot" data-color="#fd79a8" style="background:#fd79a8"></button>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button id="btn-schedule-save" class="btn btn-primary">✓ 保存</button>
+            <button id="btn-schedule-delete" class="btn btn-danger hidden">✕ 削除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Drawing Modal ========== -->
+    <div id="draw-modal" class="modal-overlay hidden">
+      <div class="modal draw-modal notebook-card">
+        <div class="modal-header">
+          <h3 class="modal-title">✍️ 手書きメモ</h3>
+          <button id="draw-modal-close" class="modal-close" aria-label="閉じる">✕</button>
+        </div>
+        <div class="draw-toolbar">
+          <div class="draw-colors">
+            <button class="draw-color selected" data-color="#4a3728" style="background:#4a3728"></button>
+            <button class="draw-color" data-color="#e8a0bf" style="background:#e8a0bf"></button>
+            <button class="draw-color" data-color="#74b9ff" style="background:#74b9ff"></button>
+            <button class="draw-color" data-color="#e17055" style="background:#e17055"></button>
+            <button class="draw-color" data-color="#00b894" style="background:#00b894"></button>
+          </div>
+          <div class="draw-sizes">
+            <button class="draw-size selected" data-size="2">細</button>
+            <button class="draw-size" data-size="4">中</button>
+            <button class="draw-size" data-size="8">太</button>
+          </div>
+          <button id="btn-draw-eraser" class="btn-tool draw-eraser-btn">🧹 消す</button>
+          <button id="btn-draw-clear" class="btn-tool">🗑️ 全消し</button>
+        </div>
+        <div class="draw-canvas-wrap">
+          <canvas id="draw-canvas" width="700" height="500"></canvas>
+        </div>
+        <div class="editor-actions" style="padding:12px 16px">
+          <button id="btn-draw-save" class="btn btn-primary">✓ 保存</button>
+          <button id="btn-draw-cancel" class="btn btn-outline">✕ キャンセル</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Image Viewer ========== -->
+    <div id="image-viewer" class="image-viewer hidden" role="dialog">
+      <button id="image-viewer-close" class="image-viewer-close" aria-label="閉じる">✕</button>
+      <img id="image-viewer-img" class="image-viewer-img" src="" alt="拡大画像">
+    </div>
+
+    <!-- ========== Toast ========== -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js')
+        .then(r => console.log('SW registered:', r.scope))
+        .catch(e => console.log('SW failed:', e));
+    }
+  </script>
+</body>
+
+</html>
